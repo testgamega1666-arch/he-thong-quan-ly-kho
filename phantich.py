@@ -1,8 +1,3 @@
-"""phantich.py - Phân tích dữ liệu kho: thống kê tổng quan, biểu đồ Top 5 và gợi ý nhập hàng.
-
-Công nghệ: Pandas (đọc/tổng hợp dữ liệu từ SQL), NumPy (trung bình, độ lệch chuẩn),
-Matplotlib (vẽ biểu đồ, trả về ảnh PNG mã hóa base64 để nhúng thẳng vào HTML).
-"""
 from io import BytesIO
 from math import ceil
 from base64 import b64encode
