@@ -6,18 +6,12 @@ from kho import DB, COLS, connect, init_db, add, edit, delete, change_stock, imp
 from phantich import report
 
 app = Flask(__name__)
-# Khóa bí mật dùng để ký cookie session (cần cho flash()).
-# Sinh ngẫu nhiên mỗi lần chạy -> khởi động lại app thì session cũ mất hiệu lực (chấp nhận được khi chạy local).
 app.secret_key = secrets.token_hex(32)
-# MAX_CONTENT_LENGTH: giới hạn dung lượng upload 2 MB (vượt quá Flask trả lỗi 413).
-# DB_PATH: đường dẫn CSDL, để trong config để bộ test có thể trỏ sang DB tạm.
 app.config.update(MAX_CONTENT_LENGTH=2 * 1024 * 1024, DB_PATH=DB)
-# Bộ lọc Jinja2 `vnd`: định dạng số tiền kiểu Việt Nam, ví dụ 1500000 -> "1.500.000".
 app.template_filter('vnd')(lambda v: f'{int(v):,}'.replace(',', '.'))
 
 @app.errorhandler(413)
 def too_large(_err):
-    """Xử lý khi tệp tải lên vượt 2 MB: báo lỗi rồi quay lại trang quản lý CSV."""
     flash('Tệp tải lên vượt quá giới hạn 2 MB.', 'error')
     return redirect(url_for('index', page='files'))
 
@@ -25,8 +19,6 @@ def too_large(_err):
 @app.route('/', defaults={'page': 'dashboard'})
 @app.route('/<page>')
 def index(page):
-    """Hiển thị một trong 6 trang; chỉ truy vấn phần dữ liệu mà trang đó cần."""
-    # Danh sách trắng: chặn tên trang lạ (cũng tránh việc ghép tên file template tùy ý).
     if page not in ('dashboard', 'products', 'stock', 'history', 'analysis', 'files'):
         return 'Không tìm thấy trang.', 404
     q = request.args.get('q', '').strip()  # Từ khóa tìm kiếm (?q=...)
@@ -41,18 +33,13 @@ def index(page):
         # Lịch sử: JOIN để lấy tên & đơn vị sản phẩm, mới nhất trước, tối đa 100 dòng.
         # Giữ cả giao dịch của sản phẩm đã ngừng kinh doanh.
         history = db.execute('SELECT g.*, s.ten, s.don_vi FROM giao_dich g JOIN san_pham s ON g.ma_sp=s.ma_sp ORDER BY g.id DESC LIMIT 100').fetchall() if page == 'history' else []
-        # Thống kê + biểu đồ + dự báo nhập hàng (tốn tài nguyên nên chỉ tính cho 2 trang cần).
         stats = report(db) if page in ('dashboard', 'analysis') else None
-    # Tên template trùng tên trang: dashboard -> dashboard.html ...
     return render_template(page + '.html', page=page, products=products, selected=selected, history=history, stats=stats, q=q)
 
 @app.post('/action')
 def action():
-    """Điểm nhận chung cho mọi form POST; trường `task` quyết định thao tác cần làm."""
     form, task = request.form, request.form.get('task')
-    try:
-        # `with closing(...) as db, db:` -> `db` thứ hai là transaction:
-        # thoát khối bình thường thì COMMIT, có exception thì tự ROLLBACK.
+    try:       
         with closing(connect(app.config['DB_PATH'])) as db, db:
             if task == 'add':
                 # Lấy đủ 6 cột theo thứ tự COLS; cột thiếu thì dùng chuỗi rỗng để bị kiểm tra bắt lỗi.
@@ -85,8 +72,6 @@ def action():
 
 @app.route('/export/<kind>')
 def export(kind):
-    """Xuất bảng sản phẩm hoặc lịch sử giao dịch ra file CSV để tải về."""
-    # Danh sách trắng các câu truy vấn: `kind` từ URL chỉ dùng làm khóa tra cứu, không nối vào SQL (tránh SQL injection).
     queries = {'products': 'SELECT ma_sp, ten, don_vi, gia, ton_kho, nguong FROM san_pham WHERE active=1 ORDER BY ma_sp',
                'history': 'SELECT g.id, g.thoi_gian, g.ma_sp, s.ten, g.loai, g.so_luong, g.ghi_chu FROM giao_dich g JOIN san_pham s ON g.ma_sp=s.ma_sp ORDER BY g.id DESC'}
     if kind not in queries:
@@ -97,12 +82,8 @@ def export(kind):
         writer = csv.writer(output)
         writer.writerow([c[0] for c in rows.description])  # Dòng tiêu đề lấy từ tên cột của truy vấn.
         writer.writerows(rows)
-    # '\ufeff' (BOM) giúp Excel nhận đúng UTF-8 nên không bị lỗi font tiếng Việt.
     return Response('\ufeff' + output.getvalue(), mimetype='text/csv; charset=utf-8',
                     headers={'Content-Disposition': f'attachment; filename={kind}.csv'})
-
-# Tạo bảng khi module được nạp (cả khi chạy bằng `flask run` hoặc khi test import `app`).
 init_db()
-if __name__ == '__main__':
-    # Chỉ bật chế độ debug khi đặt biến môi trường FLASK_DEBUG=1 (không bật khi triển khai công khai).
+if __name__ == '__main__':  
     app.run(debug=os.environ.get('FLASK_DEBUG') == '1')
