@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Nhập / xuất kho{% endblock %}
+
+{% block content %}
+<h1>Nhập / xuất kho</h1>
+<p class="sub">Ghi nhận giao dịch và cập nhật số lượng tồn.</p>
+
+<section>
+  <h2>Tạo giao dịch</h2>
+  {% if products %}
+    <form method="post" action="{{ url_for('action') }}" class="fields">
+      <input type="hidden" name="task" value="move">
+
+      <label>
+        Sản phẩm
+        <select name="ma_sp" required>
+          {% for p in products %}
+            <option value="{{ p.ma_sp }}">{{ p.ma_sp }} – {{ p.ten }} (còn {{ p.ton_kho }} {{ p.don_vi }})</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        Loại giao dịch
+        <select name="loai">
+          <option value="NHAP">Nhập hàng</option>
+          <option value="XUAT">Xuất hàng</option>
+        </select>
+      </label>
+
+      <label>
+        Số lượng
+        <input name="so_luong" type="number" min="1" max="1000000000" required>
+      </label>
+
+      <label>
+        Ghi chú
+        <input name="ghi_chu" placeholder="Không bắt buộc">
+      </label>
+
+      <div class="actions">
+        <button>Xác nhận giao dịch</button>
+      </div>
+    </form>
+  {% else %}
+    <p>Chưa có sản phẩm.</p>
+    <a class="button" href="{{ url_for('index', page='products') }}">Thêm sản phẩm</a>
+  {% endif %}
+</section>
+
+<a class="button secondary" href="{{ url_for('index', page='history') }}">Xem lịch sử giao dịch</a>
+{% endblock %}

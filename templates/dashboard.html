@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Tổng quan{% endblock %}
+
+{% block content %}
+<h1>Tổng quan kho hàng</h1>
+<p class="sub">Theo dõi tồn kho và giá trị hàng hóa hiện tại.</p>
+
+<div class="metrics">
+  <article>
+    <small>Sản phẩm</small>
+    <strong>{{ stats.count }}</strong>
+  </article>
+  <article>
+    <small>Tổng giá trị tồn kho</small>
+    <strong>{{ stats.total|vnd }} đ</strong>
+  </article>
+  <article>
+    <small>Tồn thấp (gồm hết hàng)</small>
+    <strong class="warn">{{ stats.low }}</strong>
+  </article>
+  <article>
+    <small>Hết hàng</small>
+    <strong class="warn">{{ stats.empty }}</strong>
+  </article>
+</div>
+
+<section>
+  <h2>Top 5 giá trị tồn kho</h2>
+  <img
+    class="chart"
+    src="data:image/png;base64,{{ stats.chart }}"
+    alt="Biểu đồ giá trị tồn kho"
+  >
+</section>
+
+<section>
+  <h2>Cảnh báo tồn kho</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Sản phẩm</th>
+          <th>Tồn</th>
+          <th>Ngưỡng</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products if p.ton_kho <= p.nguong %}
+          <tr>
+            <td>{{ p.ma_sp }}</td>
+            <td>{{ p.ten }}</td>
+            <td>{{ p.ton_kho }} {{ p.don_vi }}</td>
+            <td>{{ p.nguong }}</td>
+            <td>
+              <span class="tag warn">{{ 'Hết hàng' if p.ton_kho == 0 else 'Tồn thấp' }}</span>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5">Không có cảnh báo.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <a class="button secondary" href="{{ url_for('index', page='stock') }}">Nhập / xuất kho</a>
+</section>
+{% endblock %}

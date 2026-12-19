@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý CSV{% endblock %}
+
+{% block content %}
+<h1>Quản lý dữ liệu CSV</h1>
+<p class="sub">Nhập hàng loạt và tải báo cáo dữ liệu kho.</p>
+
+<section>
+  <h2>Nhập sản phẩm</h2>
+  <p>Tệp CSV UTF-8, tối đa 2 MB. Dòng đầu phải đúng thứ tự:</p>
+  <pre>ma_sp,ten,don_vi,gia,ton_kho,nguong</pre>
+  <p class="sub">Nếu có mã trùng hoặc dòng sai, toàn bộ lô nhập bị hủy.</p>
+  <form method="post" action="{{ url_for('action') }}" enctype="multipart/form-data" class="actions">
+    <input type="hidden" name="task" value="import">
+    <input type="file" name="file" accept=".csv" required aria-label="Chọn tệp CSV">
+    <button>Nhập CSV</button>
+  </form>
+</section>
+
+<section>
+  <h2>Dữ liệu mẫu</h2>
+  <p>Nạp 5 sản phẩm để trải nghiệm. Chỉ nạp khi các mã mẫu chưa tồn tại.</p>
+  <form method="post" action="{{ url_for('action') }}">
+    <input type="hidden" name="task" value="sample">
+    <button>Nạp dữ liệu mẫu</button>
+  </form>
+</section>
+
+<section>
+  <h2>Xuất dữ liệu</h2>
+  <div class="actions">
+    <a class="button" href="{{ url_for('export', kind='products') }}">Tải tồn kho CSV</a>
+    <a class="button secondary" href="{{ url_for('export', kind='history') }}">Tải lịch sử CSV</a>
+  </div>
+  <p class="sub">Tệp tồn kho có thể nhập vào kho mới; không bao gồm toàn bộ lịch sử giao dịch.</p>
+</section>
+{% endblock %}
