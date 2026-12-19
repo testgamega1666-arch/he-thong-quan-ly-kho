@@ -1,9 +1,3 @@
-"""kho.py - Lớp dữ liệu & nghiệp vụ kho (SQLite).
-
-Gồm: tạo CSDL, kiểm tra dữ liệu đầu vào, thêm/sửa/xóa sản phẩm, nhập/xuất kho và nhập hàng loạt từ CSV.
-Các hàm nghiệp vụ nhận sẵn kết nối `db` và KHÔNG tự commit: nơi gọi (app.py) bọc trong
-`with db:` để toàn bộ thao tác là một transaction (lỗi -> rollback). Lỗi dữ liệu được báo bằng ValueError.
-"""
 import sqlite3
 from contextlib import closing
 from pathlib import Path
