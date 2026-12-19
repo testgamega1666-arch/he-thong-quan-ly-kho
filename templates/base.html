@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}SmartWarehouse{% endblock %} | SmartWarehouse</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<aside><div class="brand">SW <span>SmartWarehouse<small>QUẢN LÝ KHO HÀNG</small></span></div>
+<nav aria-label="Menu chính">
+{% for key, label, num in [('dashboard','Tổng quan','01'),('products','Sản phẩm','02'),('stock','Nhập / xuất kho','03'),('history','Lịch sử giao dịch','04'),('analysis','Phân tích','05'),('files','Quản lý CSV','06')] %}
+<a href="{{ url_for('index', page=key) }}" class="{{ 'active' if page == key else '' }}" {% if page == key %}aria-current="page"{% endif %}><span>{{ num }}</span>{{ label }}</a>
+{% endfor %}
+</nav><p class="foot">Python · Flask · SQLite<br>Ứng dụng kho cá nhân</p></aside>
+<main><header><span>HỆ THỐNG QUẢN LÝ KHO</span><span class="local">● Localhost</span></header>
+{% for category, message in get_flashed_messages(with_categories=true) %}<div role="status" class="notice {{ category }}">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}</main>
+</body></html>
