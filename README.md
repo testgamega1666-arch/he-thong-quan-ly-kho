@@ -46,4 +46,4 @@ Lần đầu chạy, `smart_kho.db` được tạo tự động. Ở trang **Qu�
 
 Chạy kiểm thử: `python -m unittest -v test_kho`. Ba file Python chính có 200 dòng không trống; file kiểm thử được tính riêng.
 
-Dữ liệu mẫu được tạo lại do bản gửi không có CSV gốc. File DB được giữ nguyên trong bản ZIP; khi đưa lên GitHub, `.gitignore` loại bỏ DB để tránh chia sẻ dữ liệu. Flask mặc định tắt debug; khi học và chạy local có thể bật bằng `$env:FLASK_DEBUG = "1"` trước khi chạy `python app.py`. Không bật debug khi triển khai công khai.
+Flask mặc định tắt debug; khi học và chạy local có thể bật bằng `$env:FLASK_DEBUG = "1"` trước khi chạy `python app.py`. Không bật debug khi triển khai công khai.
