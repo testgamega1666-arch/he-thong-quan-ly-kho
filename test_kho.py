@@ -1,8 +1,3 @@
-"""test_kho.py - Kiểm thử tự động (unittest) cho nghiệp vụ kho, phân tích và các route Flask.
-
-Chạy: python -m unittest -v test_kho      (lưu ý: không có đuôi .py)
-Mỗi test dùng một CSDL tạm riêng nên không ảnh hưởng smart_kho.db thật.
-"""
 import csv
 import io
 import tempfile
