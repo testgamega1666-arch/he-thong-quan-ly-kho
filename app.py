@@ -1,9 +1,3 @@
-"""app.py - Lớp giao diện web (Flask) của Smart Warehouse.
-
-Vai trò: nhận request từ trình duyệt, gọi các hàm nghiệp vụ ở `kho.py` (SQLite)
-và `phantich.py` (Pandas/NumPy/Matplotlib), rồi trả về trang HTML hoặc file CSV.
-Mọi logic kiểm tra dữ liệu nằm ở `kho.py`; file này chỉ điều phối.
-"""
 import csv, io, os, secrets, sqlite3
 from pathlib import Path
 from contextlib import closing
