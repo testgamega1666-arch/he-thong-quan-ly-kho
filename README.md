@@ -33,8 +33,6 @@ Lần đầu chạy, `smart_kho.db` được tạo tự động. Ở trang **Qu�
 | `static/style.css` | Bố cục và màu sắc |
 | `data/sample.csv` | 5 sản phẩm mẫu |
 | `test_kho.py` | Kiểm thử tự động bằng unittest |
-| `KIEM_THU.md` | Kết quả kiểm thử và bảng tự kiểm tra |
-| `TU_DANH_GIA.md` | Mẫu báo cáo ngắn và tự đánh giá thang 10 |
 
 ## Áp dụng kiến thức chương 5
 
